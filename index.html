@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+<script src="config.js?v=1"></script>
+<script src="core.js?v=1"></script>
+</head>
+<body>
+<div id="announce"></div>
+<div id="nav"></div>
+<div id="main" class="wrap">
+</div>
+<div id="footer"></div>
+<script>
+
+var cat = new URLSearchParams(location.search).get("c") || "all";
+function card(p) {
+  var im = p.images, so = S.allOut(p);
+  return '<a class="card rv" href="product.html?id=' + S.esc(p.id) + '"><div class="ph">' +
+    (im[0] ? '<img class="a" loading="lazy" src="' + S.esc(S.img(im[0])) + '" alt="">' : '<div class="none">' + S.esc(S.pname(p).charAt(0)) + '</div>') +
+    (im[1] ? '<img class="b" loading="lazy" src="' + S.esc(S.img(im[1])) + '" alt="">' : '') +
+    (p.badge ? '<span class="tag">' + S.esc(p.badge) + '</span>' : '') +
+    (so ? '<span class="so">' + S.t("Sold out") + '</span>' : '') +
+    '</div><div class="nm">' + S.esc(S.pname(p)) + '</div><div class="price">' + S.fmt(p.price) +
+    (p.oldPrice ? '<s>' + S.fmt(p.oldPrice) + '</s>' : '') + '</div></a>';
+}
+S.start(function () {
+  var s = S.settings(), ps = S.products(), cats = [], lab = {};
+  ps.forEach(function (p) { if (p.category && cats.indexOf(p.category) < 0) { cats.push(p.category); lab[p.category] = S.pcat(p); } });
+  if (cat !== "all" && cats.indexOf(cat) < 0) cat = "all";
+  var list = ps.filter(function (p) { return cat === "all" || p.category === cat; });
+  var hero = '<div class="hero' + (s.hero ? ' img" style="background-image:url(\'' + S.esc(S.img(s.hero)) + '\')' : '') + '"><div><h1>' + S.esc(S.sname()) + '</h1>' +
+    (S.pick("tagline") ? '<p>' + S.esc(S.pick("tagline")) + '</p>' : '') + '<a class="btn" href="#shop">' + S.t("Shop now") + '</a></div></div>';
+  var chips = cats.length > 1 ? '<div class="chips"><button class="chip' + (cat === "all" ? " on" : "") + '" data-c="all">' + S.t("All") + '</button>' +
+    cats.map(function (c) { return '<button class="chip' + (cat === c ? " on" : "") + '" data-c="' + S.esc(c) + '">' + S.esc(lab[c]) + '</button>'; }).join("") + '</div>' : "";
+  var main = document.getElementById("main");
+  main.classList.remove("wrap");
+  main.innerHTML = hero + '<div class="wrap" id="shop">' + chips + (list.length ? '<div class="grid">' + list.map(card).join("") + '</div>' : '<div class="empty">' + S.t("Nothing here yet.") + '</div>') + '</div>';
+  Array.prototype.forEach.call(main.querySelectorAll(".chip"), function (b) {
+    b.onclick = function () { cat = b.getAttribute("data-c"); S.redraw(); };
+  });
+}, { title: "" });
+
+</script>
+</body>
+</html>
