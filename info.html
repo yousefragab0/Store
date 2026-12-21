@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+<script src="config.js?v=1"></script>
+<script src="core.js?v=1"></script>
+</head>
+<body>
+<div id="announce"></div>
+<div id="nav"></div>
+<div id="main" class="wrap">
+</div>
+<div id="footer"></div>
+<script>
+
+S.start(function () {
+  var s = S.settings(), main = document.getElementById("main"); S.title(S.t("About"));
+  var fees = S.shipping().map(function (g) { return "<tr><td>" + S.esc(S.govName(g)) + "</td><td>" + S.fmt(g.fee) + "</td></tr>"; }).join("");
+  var ar = S.lang() === "ar";
+  var ex = s.exchange || "7", dl = s.delivery || "3 to 5 working days";
+  main.innerHTML = '<div class="info" style="max-width:760px;margin:0 auto"><section id="about"><h1>' + S.t("About") + '</h1><p>' + S.esc(S.pick("about")) + '</p></section>' +
+    '<section id="shipping"><h2>' + S.t("Delivery & returns") + '</h2><ul><li>' + S.t("Delivery time") + ": " + S.esc(dl) + '</li><li>' + S.t("Cash on delivery") + '</li><li>' +
+    (ar ? "الاستبدال خلال " + S.esc(ex) + " أيام من الاستلام، بشرط إن القطعة غير ملبوسة وعليها التاج." : "Exchange within " + S.esc(ex) + " days of delivery, as long as the piece is unworn and has its tag.") + '</li></ul>' +
+    (fees ? '<h2 style="margin-top:18px">' + S.t("Delivery fees") + '</h2><table>' + fees + '</table>' : "") + '</section>' +
+    '<section id="contact"><h2>' + S.t("Contact") + '</h2>' +
+    (s.whatsapp ? '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + S.esc(s.whatsapp) + '">' + S.t("Chat on WhatsApp") + '</a>' : "") +
+    (s.instagram ? '<a class="btn ghost" target="_blank" rel="noopener" href="' + S.esc(s.instagram) + '">' + S.t("Follow us on Instagram") + '</a>' : "") + '</section></div>';
+  if (location.hash) { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+});
+
+</script>
+</body>
+</html>
