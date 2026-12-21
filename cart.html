@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Store</title>
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=1">
+<script src="config.js?v=1"></script>
+<script src="core.js?v=1"></script>
+</head>
+<body>
+<div id="announce"></div>
+<div id="nav"></div>
+<div id="main" class="wrap">
+</div>
+<div id="footer"></div>
+<script>
+
+var done = null, codeObj = null, codeText = "", codeMsg = "", codeKind = "";
+function codesLocal() { return S.CFG.endpoint ? [] : (S.rawCodes() || []); }
+function ordersLocal() { try { return JSON.parse(S.ls("orders") || "[]"); } catch (e) { return []; } }
+function prevBox(f) {
+  var box = f.querySelector("#prev"), seen = {}, shownFor = "";
+  function draw(ph) {
+    var list = seen[ph] || []; box.innerHTML = "";
+    if (!list.length) { box.hidden = true; return; }
+    var h = document.createElement("b"); h.textContent = S.t("You already ordered with this number:"); box.appendChild(h);
+    var local = ordersLocal();
+    list.forEach(function (o) {
+      var row = document.createElement("div"); row.className = "prev-row";
+      var full = ""; local.forEach(function (m) { if (!full && S.mask(m.ref) === o.ref) full = m.ref; });
+      var holder = row;
+      if (full) { holder = document.createElement("a"); holder.href = "track.html?ref=" + encodeURIComponent(full); row.appendChild(holder); }
+      [o.ref, S.when(o.t), S.statusLabel(o.status)].forEach(function (t, k) { var sp = document.createElement("span"); sp.className = ["r", "d", "s"][k]; sp.textContent = t; holder.appendChild(sp); });
+      box.appendChild(row);
+    });
+    var n = document.createElement("small"); n.textContent = S.t("Open Track order and enter your full order number to see the details."); box.appendChild(n);
+    box.hidden = false;
+  }
+  function check() {
+    var ph = S.digits11(f.fp.value);
+    if (!ph) { box.hidden = true; shownFor = ""; return; }
+    if (ph === shownFor) return;
+    shownFor = ph;
+    if (seen[ph]) { draw(ph); return; }
+    if (!S.CFG.endpoint) return;
+    fetch(S.CFG.endpoint + "?mine=" + encodeURIComponent(ph)).then(function (x) { return x.json(); })
+      .then(function (j) { if (j && j.ok && j.orders) { seen[ph] = j.orders; if (S.digits11(f.fp.value) === ph) draw(ph); } }).catch(function () {});
+  }
+  f.fp.addEventListener("input", check); f.fp.addEventListener("change", check);
+  window.addEventListener("vxlang", function () { var ph = S.digits11(f.fp.value); if (ph && seen[ph] && document.body.contains(f)) draw(ph); });
+  check();
+}
+function render() {
+  var main = document.getElementById("main"); S.title(S.t("Your cart"));
+  if (done) {
+    main.innerHTML = '<div class="cartwrap"><div class="empty done"><h2>' + S.t("Thank you, your order is in.") + '</h2><p>' + S.t("Order number") + ' <b>' + S.esc(done.ref) + '</b></p><div class="recap"></div><p>' +
+      S.t("You pay when it arrives.") + (done.email ? " " + S.t("A copy is on its way to your email.") : "") + '</p><a class="btn" href="track.html?ref=' + encodeURIComponent(done.ref) + '">' + S.t("Track my order") + '</a><a class="btn ghost" href="index.html">' + S.t("Keep shopping") + '</a></div></div>';
+    var rc = main.querySelector(".recap");
+    done.lines.forEach(function (l) {
+      var d = document.createElement("div");
+      d.textContent = l.id === "discount" ? S.t("Discount") + " (" + l.color + ")  \u2212" + S.fmt(-l.price) : l.id === "delivery" ? S.t("Delivery") + " (" + (S.shipping().filter(function (g) { return g.name === l.color; }).map(S.govName)[0] || l.color) + ")  " + S.fmt(l.price) : l.name + (l.color !== "-" ? " · " + l.color : "") + (l.size !== "-" ? " · " + l.size : "") + " · x" + l.qty + "  " + S.fmt(l.price);
+      rc.appendChild(d);
+    });
+    var tt = document.createElement("div"); tt.className = "tot"; tt.textContent = S.t("Total") + "  " + S.fmt(done.total); rc.appendChild(tt);
+    return;
+  }
+  var cart = S.getCart();
+  if (!cart.length) { main.innerHTML = '<div class="cartwrap"><div class="empty">' + S.t("Your cart is empty.") + '<a class="btn" href="index.html">' + S.t("Start shopping") + '</a></div></div>'; return; }
+  var total = 0, html = '<div class="cartwrap"><h1>' + S.t("Your cart") + '</h1><div id="lines"></div>';
+  if (codeObj && !S.CFG.endpoint && !codesLocal().filter(function (c) { return c.code === codeObj.code; })[0]) codeObj = null;
+  main.innerHTML = html + '</div>';
+  var wrap = main.querySelector(".cartwrap"), lines = wrap.querySelector("#lines");
+  cart.forEach(function (it, idx) {
+    var p = S.byId(it.id); total += p.price * it.qty;
+    var gone = S.isOut(p, it.color, it.size) || S.allOut(p);
+    var row = document.createElement("div"); row.className = "line" + (gone ? " gone" : "");
+    var im = p.images[0];
+    row.innerHTML = '<div class="th">' + (im ? '<img src="' + S.esc(S.img(im)) + '" alt="">' : "") + '</div><div><div class="nm"></div><div class="meta"></div><div class="qty"><button class="m" type="button">\u2212</button><span></span><button class="pl" type="button">+</button></div><button class="rm" type="button"></button></div><div class="lp"></div>';
+    row.querySelector(".nm").textContent = S.pname(p);
+    row.querySelector(".meta").textContent = [it.color !== "-" ? it.color : "", it.size !== "-" ? S.t("Size") + " " + it.size : "", S.fmt(p.price)].filter(Boolean).join(" · ") + (gone ? " · " + S.t("SOLD OUT, please remove it") : "");
+    row.querySelector(".qty span").textContent = it.qty;
+    row.querySelector(".rm").textContent = S.t("Remove");
+    row.querySelector(".lp").textContent = S.fmt(p.price * it.qty);
+    row.querySelector(".m").onclick = function () { it.qty = Math.max(1, it.qty - 1); S.saveCart(cart); S.redraw(); };
+    row.querySelector(".pl").onclick = function () { it.qty = Math.min(20, it.qty + 1); S.saveCart(cart); S.redraw(); };
+    row.querySelector(".rm").onclick = function () { cart.splice(idx, 1); S.saveCart(cart); S.redraw(); };
+    lines.appendChild(row);
+  });
+  var fees = {}; S.shipping().forEach(function (g) { fees[g.name] = g.fee; });
+  var fb = document.createElement("div"); fb.className = "fbar"; fb.id = "fbar"; wrap.appendChild(fb);
+  if (S.CFG.endpoint || codesLocal().length) {
+    var cb = document.createElement("div");
+    cb.innerHTML = '<div class="codebox"><input id="fc" placeholder="' + S.t("Discount code") + '" autocomplete="off" autocapitalize="characters"><button class="btn" type="button" id="fcb">' + S.t("Apply") + '</button></div><div class="codemsg" id="cm"></div>';
+    wrap.appendChild(cb);
+  }
+  var sr = document.createElement("div"); sr.className = "subrows";
+  sr.innerHTML = '<div><span>' + S.t("Items") + '</span><span id="itAmt"></span></div><div class="disc" id="dRow" hidden><span id="dLab"></span><span id="dAmt"></span></div><div><span>' + S.t("Delivery") + '</span><span id="shipAmt"></span></div>';
+  wrap.appendChild(sr);
+  var t = document.createElement("div"); t.className = "total"; t.innerHTML = '<span>' + S.t("Total") + '</span><span id="grandAmt"></span>'; wrap.appendChild(t);
+  var f = document.createElement("form"); f.className = "form"; f.noValidate = true;
+  f.innerHTML = '<input id="fn" placeholder="' + S.t("Full name") + '" autocomplete="name"><input id="fp" placeholder="' + S.t("Phone (e.g. 01012345678)") + '" inputmode="tel" autocomplete="tel"><div class="prev" id="prev" hidden></div>' +
+    '<input id="fe" type="email" placeholder="' + S.t("Email (optional, we send you a copy)") + '" inputmode="email" autocomplete="email">' +
+    '<select id="fg"><option value="">' + S.t("Governorate") + '</option>' + S.shipping().map(function (g) { return '<option value="' + S.esc(g.name) + '">' + S.esc(S.govName(g)) + '</option>'; }).join("") + '</select>' +
+    '<textarea id="fa" placeholder="' + S.t("Delivery address") + '" autocomplete="street-address"></textarea><input class="hp" id="fw" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+    '<div class="err" id="err"></div><button class="btn" type="submit">' + S.t("Place order") + '</button>';
+  function calc() {
+    var off = S.discountOf(codeObj, total), after = total - off, fee = fees[f.fg.value], fee2 = fee == null ? null : S.feeFor(fee, after);
+    return { off: off, after: after, fee2: fee2, grand: after + (fee2 || 0) };
+  }
+  function upd() {
+    var m = calc(), ff = S.freeFrom(), bar = document.getElementById("fbar");
+    document.getElementById("itAmt").textContent = S.fmt(total);
+    var dr = document.getElementById("dRow"); dr.hidden = !(m.off > 0);
+    if (m.off > 0) { document.getElementById("dLab").textContent = S.t("Discount") + " (" + codeObj.code + ")"; document.getElementById("dAmt").textContent = "\u2212" + S.fmt(m.off); }
+    document.getElementById("shipAmt").textContent = m.fee2 == null ? S.t("Choose your governorate") : (m.fee2 === 0 ? S.t("Free") : S.fmt(m.fee2));
+    document.getElementById("grandAmt").textContent = S.fmt(m.after + (m.fee2 || 0));
+    if (ff > 0) {
+      var rem = ff - m.after, ar = S.lang() === "ar";
+      bar.className = "fbar" + (rem <= 0 ? " ok" : "");
+      bar.innerHTML = rem <= 0 ? S.t("You get free delivery") : (ar ? "ضيف <b>" + S.fmt(rem) + "</b> كمان وتاخد الشحن مجانًا" : "Add <b>" + S.fmt(rem) + "</b> more for free delivery") + '<div class="tr"><i style="width:' + Math.max(4, Math.min(100, Math.round(m.after / ff * 100))) + '%"></i></div>';
+      bar.style.display = "";
+    } else bar.style.display = "none";
+    var cm = document.getElementById("cm"); if (cm) { cm.textContent = codeMsg; cm.className = "codemsg " + codeKind; }
+    var fc = document.getElementById("fc"); if (fc && !fc.value) fc.value = codeText;
+  }
+  function applyCode() {
+    var v = document.getElementById("fc").value.trim().toUpperCase();
+    codeText = v;
+    if (!v) { codeObj = null; codeMsg = ""; codeKind = ""; upd(); return; }
+    function got(c) {
+      if (!c) { codeObj = null; codeMsg = S.t("That code is not valid."); codeKind = "bad"; }
+      else if (total < (c.min || 0)) { codeObj = null; codeMsg = S.t("Spend at least") + " " + S.fmt(c.min) + " " + S.t("to use this code."); codeKind = "bad"; }
+      else { codeObj = c; codeMsg = S.t("Code applied"); codeKind = "ok"; }
+      upd();
+    }
+    if (!S.CFG.endpoint) { got(codesLocal().filter(function (c) { return c.code === v; })[0]); return; }
+    fetch(S.CFG.endpoint + "?code=" + encodeURIComponent(v)).then(function (x) { return x.json(); })
+      .then(function (j) { got(j && j.valid ? { code: j.code, type: j.type, value: j.value, min: j.min } : null); })
+      .catch(function () { codeMsg = S.t("Something went wrong. Please try again."); codeKind = "bad"; upd(); });
+  }
+  wrap.appendChild(f);
+  prevBox(f);
+  if (codeObj && codeObj.min > total) { codeObj = null; codeMsg = ""; codeKind = ""; }
+  upd();
+  var fcb = document.getElementById("fcb");
+  if (fcb) { fcb.onclick = applyCode; document.getElementById("fc").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); applyCode(); } }); }
+  f.fg.onchange = function () { upd(); f.querySelector("#err").textContent = ""; };
+  window.addEventListener("vxlang", function () { if (document.body.contains(f)) upd(); });
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var n = f.fn.value.trim(), ph = f.fp.value.replace(/\s/g, ""), ad = f.fa.value.trim(), err = f.querySelector("#err"), em = f.fe.value.trim(), gov = f.fg.value, fee = fees[gov];
+    if (!n) { err.textContent = S.t("Please enter your name."); return; }
+    if (!/^01[0125][0-9]{8}$/.test(ph)) { err.textContent = S.t("Please enter a valid Egyptian phone number."); return; }
+    if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.textContent = S.t("That email does not look right. Leave it empty if you prefer."); return; }
+    if (fee == null) { err.textContent = S.t("Please choose your governorate."); return; }
+    if (!ad) { err.textContent = S.t("Please enter your delivery address."); return; }
+    var m = calc(); fee = m.fee2;
+    if (cart.some(function (it) { var pp = S.byId(it.id); return S.isOut(pp, it.color, it.size) || S.allOut(pp); })) { err.textContent = S.t("Some pieces in your cart are sold out. Remove them to continue."); return; }
+    err.textContent = "";
+    var ref = (S.CFG.orderPrefix || "ST") + "-" + Date.now().toString(36).slice(-5).toUpperCase() + Math.random().toString(36).slice(2, 4).toUpperCase();
+    var ls = [], msg = "New order " + ref + "\n\n";
+    cart.forEach(function (it) {
+      var p = S.byId(it.id);
+      ls.push({ id: p.id, name: p.name, color: it.color, size: it.size, qty: it.qty, price: p.price * it.qty });
+      msg += "- " + p.name + (it.color !== "-" ? " / " + it.color : "") + (it.size !== "-" ? " / " + it.size : "") + " x" + it.qty + " = " + p.price * it.qty + "\n";
+    });
+    var grand = m.grand;
+    if (m.off > 0) { ls.push({ id: "discount", name: "Discount", color: codeObj.code, size: "n/a", qty: 1, price: -m.off }); msg += "Discount (" + codeObj.code + "): -" + m.off + "\n"; }
+    ls.push({ id: "delivery", name: "Delivery", color: gov, size: "n/a", qty: 1, price: fee });
+    msg += "Delivery (" + gov + "): " + fee + "\nTotal: " + grand + "\n\n" + n + "\n" + ph + "\n" + gov + " - " + ad;
+    var wa = S.settings().whatsapp, waUrl = "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg);
+    function note(h) { var ok = f.querySelector(".sent"); if (!ok) { ok = document.createElement("div"); ok.className = "sent"; f.appendChild(ok); } ok.innerHTML = h; try { ok.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (x) {} }
+    if (!S.CFG.endpoint) { window.open(waUrl, "_blank"); note("<b>" + S.t("Your order is ready in WhatsApp.") + "</b><span>" + S.t("Press send there and we will confirm it with you. Nothing is ordered until you send the message.") + "</span>"); return; }
+    if (f.fw.value) return;
+    var lastT = 0; try { lastT = +S.ls("last") || 0; } catch (x) {}
+    if (Date.now() - lastT < 60000) { err.textContent = S.t("Your order was just sent. Please wait a minute before sending another."); return; }
+    var btn = f.querySelector("button[type=submit]"); btn.disabled = true; btn.textContent = S.t("Sending...");
+    fetch(S.CFG.endpoint, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ ref: ref, name: n, phone: ph, email: em, address: gov + " - " + ad, total: grand, items: ls }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) throw new Error("rejected");
+        S.ls("last", String(Date.now()));
+        S.saveCart([]);
+        var mine = ordersLocal(); mine.unshift({ ref: ref, ph: ph, t: Date.now() }); S.ls("orders", JSON.stringify(mine.slice(0, 5)));
+        done = { ref: ref, email: em, lines: ls, total: grand };
+        render(); try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch (x) {}
+        S.celebrate();
+      })
+      .catch(function () {
+        btn.disabled = false; btn.textContent = S.t("Place order");
+        err.textContent = S.t("We could not send your order. Please try again, or send it on WhatsApp.");
+        if (wa) note("<b>" + S.t("Send it on WhatsApp instead") + "</b><span>" + S.t("Your order number is") + " " + S.esc(ref) + ".</span><a class=\"btn\" href=\"" + S.esc(waUrl) + "\" target=\"_blank\" rel=\"noopener\">" + S.t("Order via WhatsApp") + "</a>");
+      });
+  };
+}
+S.start(render, { fresh: true });
+
+</script>
+</body>
+</html>

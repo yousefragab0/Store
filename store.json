@@ -1,0 +1,278 @@
+{
+ "ok": true,
+ "settings": {
+  "name": "My Store",
+  "nameAr": "متجري",
+  "tagline": "New collection is here",
+  "taglineAr": "الكوليكشن الجديد وصل",
+  "announce": "Shipping across Egypt · Cash on delivery",
+  "announceAr": "شحن لكل مصر · الدفع عند الاستلام",
+  "whatsapp": "201000000000",
+  "instagram": "",
+  "accent": "#c9a24a",
+  "theme": "dark",
+  "currency": "EGP",
+  "logo": "",
+  "hero": "",
+  "delivery": "3 to 5 working days",
+  "exchange": "7",
+  "about": "We are a small brand. Every piece is picked with care and sent straight to you.",
+  "aboutAr": "احنا براند صغير. كل قطعة بنختارها بعناية وبتوصلك لحد بيتك.",
+  "style": "street",
+  "freeShip": "1500",
+  "layout": "rack"
+ },
+ "shipping": [
+  {
+   "name": "Cairo",
+   "fee": 60,
+   "nameAr": "القاهرة"
+  },
+  {
+   "name": "Giza",
+   "fee": 60,
+   "nameAr": "الجيزة"
+  },
+  {
+   "name": "Alexandria",
+   "fee": 70,
+   "nameAr": "الإسكندرية"
+  },
+  {
+   "name": "Qalyubia",
+   "fee": 70,
+   "nameAr": "القليوبية"
+  },
+  {
+   "name": "Sharqia",
+   "fee": 80,
+   "nameAr": "الشرقية"
+  },
+  {
+   "name": "Dakahlia",
+   "fee": 80,
+   "nameAr": "الدقهلية"
+  },
+  {
+   "name": "Beheira",
+   "fee": 80,
+   "nameAr": "البحيرة"
+  },
+  {
+   "name": "Gharbia",
+   "fee": 80,
+   "nameAr": "الغربية"
+  },
+  {
+   "name": "Monufia",
+   "fee": 80,
+   "nameAr": "المنوفية"
+  },
+  {
+   "name": "Kafr El Sheikh",
+   "fee": 80,
+   "nameAr": "كفر الشيخ"
+  },
+  {
+   "name": "Damietta",
+   "fee": 80,
+   "nameAr": "دمياط"
+  },
+  {
+   "name": "Port Said",
+   "fee": 80,
+   "nameAr": "بورسعيد"
+  },
+  {
+   "name": "Ismailia",
+   "fee": 80,
+   "nameAr": "الإسماعيلية"
+  },
+  {
+   "name": "Suez",
+   "fee": 80,
+   "nameAr": "السويس"
+  },
+  {
+   "name": "Fayoum",
+   "fee": 90,
+   "nameAr": "الفيوم"
+  },
+  {
+   "name": "Beni Suef",
+   "fee": 90,
+   "nameAr": "بني سويف"
+  },
+  {
+   "name": "Minya",
+   "fee": 90,
+   "nameAr": "المنيا"
+  },
+  {
+   "name": "Asyut",
+   "fee": 100,
+   "nameAr": "أسيوط"
+  },
+  {
+   "name": "Sohag",
+   "fee": 100,
+   "nameAr": "سوهاج"
+  },
+  {
+   "name": "Qena",
+   "fee": 100,
+   "nameAr": "قنا"
+  },
+  {
+   "name": "Luxor",
+   "fee": 100,
+   "nameAr": "الأقصر"
+  },
+  {
+   "name": "Aswan",
+   "fee": 100,
+   "nameAr": "أسوان"
+  },
+  {
+   "name": "Red Sea",
+   "fee": 120,
+   "nameAr": "البحر الأحمر"
+  },
+  {
+   "name": "New Valley",
+   "fee": 120,
+   "nameAr": "الوادي الجديد"
+  },
+  {
+   "name": "Matrouh",
+   "fee": 120,
+   "nameAr": "مطروح"
+  },
+  {
+   "name": "North Sinai",
+   "fee": 120,
+   "nameAr": "شمال سيناء"
+  },
+  {
+   "name": "South Sinai",
+   "fee": 120,
+   "nameAr": "جنوب سيناء"
+  }
+ ],
+ "products": [
+  {
+   "id": "1001",
+   "name": "Classic Tee",
+   "price": 450,
+   "oldPrice": 550,
+   "category": "T-Shirts",
+   "images": [
+    "sample-tee.svg"
+   ],
+   "sizes": [
+    "S",
+    "M",
+    "L",
+    "XL"
+   ],
+   "colors": [
+    "Black",
+    "White"
+   ],
+   "out": "",
+   "badge": "Sale",
+   "desc": "A soft cotton tee for every day.",
+   "nameAr": "تيشيرت كلاسيك",
+   "categoryAr": "تيشيرتات",
+   "descAr": "تيشيرت قطن ناعم لكل يوم.",
+   "sizeChart": "Size | Chest (cm) | Length (cm)\nS | 96 | 68\nM | 102 | 70\nL | 108 | 72\nXL | 114 | 74",
+   "slot": ""
+  },
+  {
+   "id": "1002",
+   "name": "Everyday Hoodie",
+   "price": 900,
+   "oldPrice": 0,
+   "category": "Hoodies",
+   "images": [
+    "sample-hoodie.svg"
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colors": [
+    "Grey"
+   ],
+   "out": "",
+   "badge": "New",
+   "desc": "A heavy hoodie that keeps its shape.",
+   "nameAr": "هودي يومي",
+   "categoryAr": "هوديز",
+   "descAr": "هودي تقيل بيحافظ على شكله.",
+   "sizeChart": "",
+   "slot": ""
+  },
+  {
+   "id": "1003",
+   "name": "Straight Pants",
+   "price": 700,
+   "oldPrice": 0,
+   "category": "Pants",
+   "images": [
+    "sample-pants.svg"
+   ],
+   "sizes": [
+    "30",
+    "32",
+    "34"
+   ],
+   "colors": [
+    "Black"
+   ],
+   "out": "",
+   "badge": "",
+   "desc": "A clean straight cut.",
+   "nameAr": "بنطلون ستريت",
+   "categoryAr": "بناطيل",
+   "descAr": "قصة مستقيمة ونضيفة.",
+   "sizeChart": "Size | Waist (cm) | Length (cm)\n30 | 78 | 102\n32 | 82 | 103\n34 | 86 | 104",
+   "slot": ""
+  },
+  {
+   "id": "1004",
+   "name": "Field Jacket",
+   "price": 1400,
+   "oldPrice": 0,
+   "category": "Jackets",
+   "images": [
+    "sample-jacket.svg"
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colors": [
+    "Olive"
+   ],
+   "out": "",
+   "badge": "New",
+   "desc": "A zip jacket for cooler days.",
+   "nameAr": "جاكيت ميداني",
+   "categoryAr": "جاكيتات",
+   "descAr": "جاكيت بسوستة للجو البارد.",
+   "sizeChart": "",
+   "slot": ""
+  }
+ ],
+ "codes": [
+  {
+   "code": "WELCOME10",
+   "type": "percent",
+   "value": 10,
+   "min": 0
+  }
+ ]
+}
