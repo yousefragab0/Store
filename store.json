@@ -19,7 +19,8 @@
   "about": "We are a small brand. Every piece is picked with care and sent straight to you.",
   "aboutAr": "احنا براند صغير. كل قطعة بنختارها بعناية وبتوصلك لحد بيتك.",
   "style": "street",
-  "freeShip": "1500"
+  "freeShip": "1500",
+  "layout": "rack"
  },
  "shipping": [
   {
@@ -166,8 +167,7 @@
    "oldPrice": 550,
    "category": "T-Shirts",
    "images": [
-    "sample1.jpg",
-    "sample1b.jpg"
+    "sample-tee.svg"
    ],
    "sizes": [
     "S",
@@ -185,7 +185,8 @@
    "nameAr": "تيشيرت كلاسيك",
    "categoryAr": "تيشيرتات",
    "descAr": "تيشيرت قطن ناعم لكل يوم.",
-   "sizeChart": "Size | Chest (cm) | Length (cm)\nS | 96 | 68\nM | 102 | 70\nL | 108 | 72\nXL | 114 | 74"
+   "sizeChart": "Size | Chest (cm) | Length (cm)\nS | 96 | 68\nM | 102 | 70\nL | 108 | 72\nXL | 114 | 74",
+   "slot": ""
   },
   {
    "id": "1002",
@@ -194,7 +195,7 @@
    "oldPrice": 0,
    "category": "Hoodies",
    "images": [
-    "sample2.jpg"
+    "sample-hoodie.svg"
    ],
    "sizes": [
     "M",
@@ -210,7 +211,8 @@
    "nameAr": "هودي يومي",
    "categoryAr": "هوديز",
    "descAr": "هودي تقيل بيحافظ على شكله.",
-   "sizeChart": ""
+   "sizeChart": "",
+   "slot": ""
   },
   {
    "id": "1003",
@@ -219,7 +221,7 @@
    "oldPrice": 0,
    "category": "Pants",
    "images": [
-    "sample3.jpg"
+    "sample-pants.svg"
    ],
    "sizes": [
     "30",
@@ -235,7 +237,34 @@
    "nameAr": "بنطلون ستريت",
    "categoryAr": "بناطيل",
    "descAr": "قصة مستقيمة ونضيفة.",
-   "sizeChart": "Size | Waist (cm) | Length (cm)\n30 | 78 | 102\n32 | 82 | 103\n34 | 86 | 104"
+   "sizeChart": "Size | Waist (cm) | Length (cm)\n30 | 78 | 102\n32 | 82 | 103\n34 | 86 | 104",
+   "slot": ""
+  },
+  {
+   "id": "1004",
+   "name": "Field Jacket",
+   "price": 1400,
+   "oldPrice": 0,
+   "category": "Jackets",
+   "images": [
+    "sample-jacket.svg"
+   ],
+   "sizes": [
+    "M",
+    "L",
+    "XL"
+   ],
+   "colors": [
+    "Olive"
+   ],
+   "out": "",
+   "badge": "New",
+   "desc": "A zip jacket for cooler days.",
+   "nameAr": "جاكيت ميداني",
+   "categoryAr": "جاكيتات",
+   "descAr": "جاكيت بسوستة للجو البارد.",
+   "sizeChart": "",
+   "slot": ""
   }
  ],
  "codes": [
