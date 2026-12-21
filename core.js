@@ -13,7 +13,7 @@
 
   var AR = {
     "Shop": "المتجر", "All": "الكل", "About": "من نحن", "Track order": "تتبع الطلب", "Cart": "السلة", "Info": "معلومات",
-    "Shop now": "تسوق الآن", "New": "جديد", "Sale": "خصم", "Sold out": "نفدت الكمية", "Add to cart": "أضف للسلة",
+    "Shop now": "تسوق الآن", "Try it on": "جرّبه", "Clear": "امسح", "Tap the person icon to try a piece on": "دوس على أيقونة الشخص عشان تجرب القطعة", "New": "جديد", "Sale": "خصم", "Sold out": "نفدت الكمية", "Add to cart": "أضف للسلة",
     "Added to your cart": "اتضافت للسلة", "View cart": "شوف السلة", "Size": "المقاس", "Color": "اللون", "Quantity": "الكمية",
     "Pick a size": "اختار المقاس", "Pick a color": "اختار اللون", "This piece is sold out": "القطعة دي خلصت",
     "Your cart": "سلتك", "Your cart is empty.": "سلتك فاضية.", "Start shopping": "ابدأ التسوق", "Remove": "شيل",
@@ -57,7 +57,7 @@
   S.t = function (s) { return lang === "ar" && AR[s] ? AR[s] : s; };
   S.settings = function () {
     var st = (data && data.settings) || {};
-    if (CFG.demo) { st = Object.assign({}, st); var ds = ls("d_style"), dt = ls("d_theme"); if (ds) st.style = ds; if (dt) st.theme = dt; }
+    if (CFG.demo) { st = Object.assign({}, st); var ds = ls("d_style"), dt = ls("d_theme"), dl = ls("d_layout"); if (ds) st.style = ds; if (dt) st.theme = dt; if (dl) st.layout = dl; }
     return st;
   };
   S.products = function () { return (data && data.products) || []; };
@@ -183,9 +183,10 @@
     if (!b) { b = document.createElement("div"); b.id = "demobar"; document.body.appendChild(b); }
     var st = S.settings().style, th = S.settings().theme === "light" ? "light" : "dark";
     b.innerHTML = '<span>Preview</span>' + ["street", "minimal", "soft"].map(function (k) { return '<button type="button" data-s="' + k + '"' + (st === k ? ' class="on"' : "") + ">" + k + "</button>"; }).join("") +
-      '<i></i><button type="button" data-t="dark"' + (th === "dark" ? ' class="on"' : "") + '>dark</button><button type="button" data-t="light"' + (th === "light" ? ' class="on"' : "") + ">light</button>";
+      '<i></i><button type="button" data-t="dark"' + (th === "dark" ? ' class="on"' : "") + '>dark</button><button type="button" data-t="light"' + (th === "light" ? ' class="on"' : "") + ">light</button>" +
+      '<i></i>' + ["rack", "grid"].map(function (k) { return '<button type="button" data-l="' + k + '"' + (String(S.settings().layout || "grid") === k ? ' class="on"' : "") + ">" + k + "</button>"; }).join("");
     Array.prototype.forEach.call(b.querySelectorAll("button"), function (x) {
-      x.onclick = function () { if (x.dataset.s) ls("d_style", x.dataset.s); else ls("d_theme", x.dataset.t); applyTheme(); demoBar(); };
+      x.onclick = function () { if (x.dataset.l) { ls("d_layout", x.dataset.l); S.redraw(); return; } if (x.dataset.s) ls("d_style", x.dataset.s); else ls("d_theme", x.dataset.t); applyTheme(); demoBar(); };
     });
   }
   function render() { chrome(); if (pageDraw) pageDraw(); S.title(pageTitle); S.reveal(); demoBar(); }
